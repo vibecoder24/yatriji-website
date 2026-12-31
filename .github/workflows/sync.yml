@@ -6,7 +6,7 @@ name: Copy from trailsunseen.com
 
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "9,39 * * * *"
   workflow_dispatch:
 
 permissions:
