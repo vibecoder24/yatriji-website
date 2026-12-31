@@ -1,0 +1,60 @@
+# Keeps yatriji.com the same as trailsunseen.com.
+# Twice an hour it looks at trailsunseen/website and, if the site there has
+# changed, copies it into this repo. GitHub Pages then serves it at yatriji.com.
+# To copy straight away: Actions, "Copy from trailsunseen.com", Run workflow.
+name: Copy from trailsunseen.com
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: copy
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: This repo
+        uses: actions/checkout@v7
+        with:
+          path: mirror
+
+      - name: The live site
+        uses: actions/checkout@v7
+        with:
+          repository: trailsunseen/website
+          ref: main
+          path: upstream
+
+      - name: Copy the site if it has changed
+        run: |
+          set -euo pipefail
+          sha=$(git -C upstream rev-parse --short HEAD)
+
+          # Everything is copied except this repo's own files (.github, CNAME,
+          # README.md) and the live repo's tests and publish script.
+          rsync -a --delete \
+            --exclude=/.git/ --exclude=/.github/ --exclude=/CNAME --exclude=/README.md \
+            --exclude=/tests/ --exclude=/deploy.sh --exclude=/.gitignore \
+            upstream/ mirror/
+
+          cd mirror
+          test "$(cat CNAME)" = "yatriji.com"
+          test -s index.html
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Already the same as trailsunseen/website@$sha"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Copy trailsunseen/website@$sha"
+          git push
+          echo "Copied trailsunseen/website@$sha"
