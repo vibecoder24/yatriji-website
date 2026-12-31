@@ -6,15 +6,17 @@ A copy of the TrailsUnseen site, served at yatriji.com.
 
 ## How it stays the same
 
-The job in `.github/workflows/sync.yml` runs twice an hour. If the site in trailsunseen/website has changed, it copies it here and GitHub Pages publishes it.
+The job in `.github/workflows/sync.yml` copies the site here when the one in trailsunseen/website has changed, and GitHub Pages publishes it.
 
-To copy straight away, without waiting: Actions, "Copy from trailsunseen.com", Run workflow. Or:
+Start it after every publish to trailsunseen.com: Actions, "Copy from trailsunseen.com", Run workflow. Or:
 
 ```bash
 gh workflow run sync.yml -R vibecoder24/yatriji-website
 ```
 
-GitHub switches the job off if this repo sees no change for 60 days. Switch it on again under Actions.
+The job also runs by itself, but do not count on it being quick. It asks GitHub for a run every ten minutes, and GitHub runs far fewer than it is asked for on this account: hours can pass between runs.
+
+GitHub switches the schedule off if this repo sees no change for 60 days. Switch it on again under Actions.
 
 ## What differs from trailsunseen.com
 

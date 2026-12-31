@@ -1,12 +1,15 @@
 # Keeps yatriji.com the same as trailsunseen.com.
-# Twice an hour it looks at trailsunseen/website and, if the site there has
-# changed, copies it into this repo. GitHub Pages then serves it at yatriji.com.
+# It looks at trailsunseen/website and, if the site there has changed, copies it
+# into this repo. GitHub Pages then serves it at yatriji.com.
 # To copy straight away: Actions, "Copy from trailsunseen.com", Run workflow.
+#
+# The schedule asks for a run every ten minutes because GitHub runs far fewer
+# than it is asked for on this account: expect hours between runs, not minutes.
 name: Copy from trailsunseen.com
 
 on:
   schedule:
-    - cron: "9,39 * * * *"
+    - cron: "4-59/10 * * * *"
   workflow_dispatch:
 
 permissions:
